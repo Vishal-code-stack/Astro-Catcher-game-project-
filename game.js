@@ -116,4 +116,4 @@ function draw(){X.clearRect(0,0,W,H);X.save();if(shake>0)X.translate(rnd(-5,5),r
 if(st!='menu'&&st!='boot'){if(boss)drawBoss();if(beam>0){X.strokeStyle=`rgba(255,159,67,${beam*4})`;X.lineWidth=6;X.beginPath();X.moveTo(ship.x,H-80);X.lineTo(boss.x,boss.y+30);X.stroke()}
 for(const it of items)drawItem(it);drawShip();for(const q of pts){X.globalAlpha=Math.max(0,q.l*2);X.fillStyle=q.c;X.fillRect(q.x,q.y,3,3)}X.globalAlpha=1}X.restore();if(st!='menu'&&st!='boot')hud()}
 let last=0;function loop(t){const dt=Math.min(.033,(t-last)/1000||0);last=t;pollPad();if(st=='play')update(dt);else{bgy+=dt*40}draw();requestAnimationFrame(loop)}
-show(`<h1>ASTRO <em>CATCHER</em></h1><p>Calibrating sensors…</p><div class="bar"><i></i></div>`);setTimeout(menu,1400);requestAnimationFrame(loop);
+show(`<h1>ASTRO <em>CATCHER</em></h1><p>Calibrating sensors…</p><div class="bar"><i></i></div>`);setTimeout(menu,1400);requestAnimationFrame(loop)
