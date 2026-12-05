@@ -22,4 +22,6 @@ An internet connection is only used for the Space Grotesk font; the game falls b
 - Synthesized music and sound effects (Web Audio)
 
 ## Structure
-- `index.html` contains all HTML, CSS, JavaScript, art (drawn on canvas) and audio (generated).
+- `index.html`: page markup
+- `css/style.css`: styling and menu layout
+- `js/game.js`: all game logic, art (drawn on canvas) and audio (generated)
