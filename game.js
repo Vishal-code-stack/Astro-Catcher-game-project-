@@ -1,4 +1,4 @@
-const $=id=>document.getElementById(id),C=$('c'),X=C.getContext('2d'),U=$('ui'),W=960,H=540
+const $=id=>document.getElementById(id),C=$('c'),X=C.getContext('2d'),U=$('ui'),W=960,H=540;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 let save={un:1,best:[0,0,0,0,0],dust:0,dash:0,ach:{},set:{mus:.5,sfx:.7,dif:1}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('astroCatcherPro')||'{}'))}catch(e){}
