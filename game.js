@@ -3,18 +3,21 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=(a,b)=>a+Math.random()*(b-a);
 let save={un:1,best:[0,0,0,0,0],dust:0,dash:0,ach:{},set:{mus:.5,sfx:.7,dif:1}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('astroCatcherPro')||'{}'))}catch(e){}
 const store=()=>{try{localStorage.setItem('astroCatcherPro',JSON.stringify(save))}catch(e){}};
+
 /* audio */
 let AC;const actx=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state=='suspended')AC.resume()}catch(e){}};
 function tone(f,d,t,s,v){try{if(!AC||v<=0)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);if(s)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+s),n+d);g.gain.setValueAtTime(.14*v,n);g.gain.exponentialRampToValueAtTime(.0002,n+d);o.connect(g);g.connect(AC.destination);o.start();o.stop(n+d)}catch(e){}}
 const sfx=(f,d=.1,t='sine',s=0,v=1)=>tone(f,d,t,s,v*save.set.sfx);
 const sc5=[0,3,7,10,12,10,7,3,-2,1,5,8,10,8,5,1];let mi=0;
 setInterval(()=>{if(!AC||st=='boot')return;const b=[220,196,247,175,147][lv];tone(b*2**(sc5[mi%16]/12),.35,'sine',0,save.set.mus*.55);if(mi%8==0)tone(b/2,1.2,'triangle',0,save.set.mus*.6);mi++},300);
+
 /* data */
 const NAME=['Dust Belt','Neon Nebula','Meteor Run','Pulsar Gate','Void Maw'],DIF=['Easy','Normal','Hard'],HP=()=>[5,3,2][save.set.dif];
 const CF=[{t:100,sp:150,iv:.62,deb:.14,blk:0,time:0},{t:170,sp:175,iv:.55,deb:.2,blk:.07,time:0},{t:240,sp:195,iv:.5,deb:.24,blk:.09,time:95},{t:320,sp:215,iv:.46,deb:.28,blk:.11,time:100},{t:0,sp:210,iv:0,deb:0,blk:0,time:0}];
 const TH=[['#0b1030','#1a2a66','#54d9e8'],['#1a0b33','#4a1f7a','#ff6bd6'],['#2a1208','#6a2a14','#ffb36b'],['#06222a','#0f5560','#6bffd9'],['#150818','#3a0f3a','#ff6b6b']];
 const ACH={fc:['First Catch','Catch your first stardust'],cm:['Combo Master','Reach a x5 multiplier'],pf:['Flawless Sector','Clear a sector without damage'],sd:['Stardust Hunter','Collect 500 stardust in total'],bs:['Void Slayer','Defeat the Void Maw']};
 function unlock(id){if(save.ach[id])return;save.ach[id]=1;store();toast={m:'Achievement: '+ACH[id][0],t:3};sfx(880,.4,'sine',500)}
+
 /* state */
 let st='boot',lv=0,sc=0,sh=3,tl=0,el=0,items=[],pts=[],ship={x:480,tx:480,vx:0,inv:0,dash:0,dcd:0},boss=null,pw={mag:0,slow:0},combo=0,mult=1,hurtL=false,toast=null,shake=0,spT=0,keys={},ptr=false,back='menu',beam=0,bgy=0,bst=[];
 for(let i=0;i<110;i++)bst.push({x:rnd(0,W),y:rnd(0,H),z:Math.random()});
@@ -33,6 +36,7 @@ else if(it.k=='m'){pw.mag=7;toast={m:'Magnet online',t:1.2};sfx(400,.4,'triangle
 else if(it.k=='z'){pw.slow=6;toast={m:'Time dilation',t:1.2};sfx(300,.5,'triangle',-150)}
 else if(it.k=='p'){boss.hp--;boss.fl=.2;beam=.25;shake=.2;burst(boss.x,boss.y,16,'#ff9f43');sfx(200,.4,'sawtooth',500);if(boss.hp<=0){unlock('bs');burst(boss.x,boss.y,60,'#ff6b6b');sfx(80,1,'sawtooth',-50);done()}}
 else hit()}
+
 /* update */
 function update(dt){const p=ship;el+=dt;shake=Math.max(0,shake-dt);beam=Math.max(0,beam-dt);p.inv-=dt;p.dash-=dt;p.dcd-=dt;pw.mag-=dt;pw.slow-=dt;if(toast&&(toast.t-=dt)<=0)toast=null;
 const wd=dt*(pw.slow>0?.55:1);bgy+=wd*60;
@@ -57,6 +61,7 @@ function done(){if(st!='play')return;st='done';const bonus=sh*50;sc+=bonus;if(sc
 if(!hurtL)unlock('pf');store();[523,659,784,1047].forEach((f,i)=>setTimeout(()=>sfx(f,.3,'triangle'),i*140));
 show(lv<4?`<h2>Sector Cleared!</h2><p>Score ${sc} (shield bonus ${bonus})</p><p>${lv==0?'Warp Dash unlocked: press Space to dash through hazards!':''}</p>${btn('next','Next Sector')}${btn('menu','Main Menu')}`:`<h1>MISSION <em>COMPLETE</em></h1><p>The Void Maw is destroyed and the stars are safe. Final score ${sc}.</p>${btn('menu','Main Menu')}`)}
 function over(why){if(st!='play')return;st='over';sfx(130,1,'sawtooth',-90);show(`<h2>Mission Failed</h2><p>${why} · Score ${sc}</p>${btn('restart','Retry Sector')}${btn('menu','Main Menu')}`)}
+
 /* ui */
 const btn=(a,t,x='')=>`<button class="b" data-a="${a}" ${x}>${t}</button>`;
 const show=h=>{U.innerHTML=h;U.className=''};
@@ -71,6 +76,7 @@ function act(a){const[k,v]=a.split(':');({new:()=>begin(0),cont:()=>begin(Math.m
 dif:()=>{save.set.dif=(save.set.dif+1)%3;store();sett()},fs:()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}},
 reset:()=>{save={un:1,best:[0,0,0,0,0],dust:0,dash:0,ach:{},set:save.set};store();sett()}})[k]()}
 U.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;actx();sfx(600,.06,'square',0,.6);act(b.dataset.a)});
+
 /* input */
 const pad={l:0,r:0};let pd=0,ps=0;
 function pollPad(){const g=navigator.getGamepads&&navigator.getGamepads()[0];if(!g){pad.l=pad.r=0;return}pad.l=!!(g.axes[0]<-.4||(g.buttons[14]&&g.buttons[14].pressed));pad.r=!!(g.axes[0]>.4||(g.buttons[15]&&g.buttons[15].pressed));
@@ -83,6 +89,7 @@ addEventListener('keydown',e=>key(e,1));addEventListener('keyup',e=>key(e,0));ad
 const px=e=>{const r=C.getBoundingClientRect();ship.tx=clamp((e.clientX-r.left)/r.width*W,30,W-30)};
 C.addEventListener('pointerdown',e=>{ptr=true;actx();px(e)});C.addEventListener('pointermove',e=>{if(ptr||e.pointerType=='mouse'){ptr=true;px(e)}});addEventListener('pointerup',()=>{if(0)ptr=false});
 document.querySelectorAll('#tc button').forEach(b=>{const k=b.dataset.k;b.addEventListener('pointerdown',e=>{e.stopPropagation();actx();key({key:k,target:b,preventDefault(){}},1);key({key:k,target:b,preventDefault(){}},0)})});
+
 /* drawing */
 function bg(i){const t=TH[i],g=X.createLinearGradient(0,0,0,H);g.addColorStop(0,t[0]);g.addColorStop(1,t[1]);X.fillStyle=g;X.fillRect(0,0,W,H);
 const n=X.createRadialGradient(700,160,10,700,160,360);n.addColorStop(0,t[2]+'55');n.addColorStop(1,t[2]+'00');X.fillStyle=n;X.fillRect(0,0,W,H);
