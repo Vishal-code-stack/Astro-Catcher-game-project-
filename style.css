@@ -12,4 +12,4 @@ h1{font-size:7cqw;margin:0;color:var(--cy);letter-spacing:.04em;text-shadow:0 0 
 .bar{width:30cqw;height:1.2cqh;border:1px solid var(--cy);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gd);animation:ld 1.3s forwards}@keyframes ld{from{width:0}to{width:100%}}
 #tc{position:absolute;inset:auto 0 3cqh 0;display:none;justify-content:space-between;padding:0 3cqw;pointer-events:none}
 #tc button{pointer-events:auto;width:10cqw;height:10cqw;border-radius:50%;border:2px solid var(--cy);background:rgba(16,21,47,.7);color:var(--ink);font-size:3.5cqw}
-@media (pointer:coarse){#tc{display:flex}
+@media (pointer:coarse){#tc{display:flex} }
